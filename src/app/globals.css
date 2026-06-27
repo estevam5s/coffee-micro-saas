@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Côra · Café Artesanal — Design System (tokens canônicos)
+   Canvas creme quente · caramelo (ação) · espresso (bandas) ·
+   ouro (cerimônia/fidelidade). Display serif + corpo Manrope.
+   ============================================================ */
+@layer base {
+  :root {
+    --bg: #f4eee2;
+    --bg-2: #efe7d6;
+    --surface: #fcf9f2;
+    --surface-2: #f7f1e5;
+
+    --ink: #241b14;
+    --ink-2: rgba(36, 27, 20, 0.66);
+    --ink-3: rgba(36, 27, 20, 0.46);
+    --border: #e7dcc9;
+    --border-2: #decfb6;
+
+    --espresso: #211913;
+    --espresso-2: #2c2118;
+    --forest: #2c3a30;
+    --forest-2: #233027;
+
+    --caramel: #a4633a;
+    --caramel-d: #8b4f2b;
+    --caramel-l: #c08552;
+    --gold: #c2a36b;
+    --gold-d: #a9884e;
+    --cream-on-dark: #efe3cf;
+
+    --on-dark: #f3eadb;
+    --on-dark-2: rgba(243, 234, 219, 0.72);
+
+    --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+
+    --r-card: 16px;
+    --r-pill: 999px;
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  /* Dark = "modo noturno da cafeteria": espresso surfaces */
+  .dark {
+    --bg: #1a120c;
+    --bg-2: #20160e;
+    --surface: #241910;
+    --surface-2: #2c2118;
+    --ink: #f3eadb;
+    --ink-2: rgba(243, 234, 219, 0.7);
+    --ink-3: rgba(243, 234, 219, 0.45);
+    --border: #3a2c1f;
+    --border-2: #4a3826;
+    --caramel: #c08552;
+    --caramel-d: #a4633a;
+    --caramel-l: #d2a074;
+  }
+
+  * { border-color: var(--border); }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection { background: color-mix(in srgb, var(--caramel) 26%, transparent); }
+  :focus-visible { outline: 2.5px solid var(--caramel); outline-offset: 3px; border-radius: 4px; }
+
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-2); border-radius: 99px;
+    border: 3px solid transparent; background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--caramel-l); background-clip: content-box; }
+}
+
+@layer components {
+  .font-display { font-family: var(--font-display); }
+  .kicker {
+    font-family: var(--font-body); font-weight: 600; font-size: 12.5px;
+    text-transform: uppercase; letter-spacing: 0.18em; color: var(--caramel);
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .kicker::before { content: ""; width: 26px; height: 1.5px; background: var(--caramel); display: inline-block; }
+
+  /* Bandas profundas (espresso / forest) — color-block do DESIGN.md */
+  .band-espresso { background: var(--espresso); color: var(--on-dark); }
+  .band-forest { background: var(--forest); color: var(--on-dark); }
+
+  .glass {
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  }
+
+  /* Placeholders fotográficos de café (gradientes radiais) */
+  .ph-espresso { background: radial-gradient(130% 110% at 25% 15%, #6b4a31 0%, #3c2a1c 48%, #241710 100%); }
+  .ph-crema { background: radial-gradient(130% 110% at 30% 20%, #caa074 0%, #a4703f 45%, #6f4623 100%); }
+  .ph-latte { background: radial-gradient(130% 110% at 28% 18%, #e4cba6 0%, #c4a075 45%, #8c6238 100%); }
+  .ph-green { background: radial-gradient(130% 110% at 25% 18%, #50645a 0%, #344239 48%, #1f2a23 100%); }
+
+  .skeleton { position: relative; overflow: hidden; background: var(--surface-2); border-radius: 8px; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
+    animation: shimmer 1.8s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
