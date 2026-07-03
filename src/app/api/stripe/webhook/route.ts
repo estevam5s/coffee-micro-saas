@@ -16,7 +16,8 @@ export async function POST(req: Request) {
 
   let event: Stripe.Event;
   try {
-    event = secret && sig ? stripe.webhooks.constructEvent(body, sig, secret) : (JSON.parse(body) as Stripe.Event);
+    if (!secret || !sig) return new Response("Assinatura ausente", { status: 400 }); // A08: exige assinatura
+    event = stripe.webhooks.constructEvent(body, sig, secret);
   } catch (err: any) {
     return new Response(`Webhook Error: ${err.message}`, { status: 400 });
   }
