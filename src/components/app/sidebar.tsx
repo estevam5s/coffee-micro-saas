@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   LayoutGrid, UtensilsCrossed, ShoppingCart, Armchair, Wallet, Boxes, Users, Bike,
-  LineChart, Sparkles, Settings, Shield, ChevronsUpDown, Check, PanelLeft, Store,
+  LineChart, Sparkles, Settings, Shield, ChevronsUpDown, Check, PanelLeft, Store, LogOut, Home,
 } from "lucide-react";
 
 type Lite = { id: string; name: string; slug: string; icon?: string };
@@ -122,16 +122,34 @@ export function Sidebar({
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-border p-2">
+      <div className="space-y-1 border-t border-border p-2">
         {company.plan === "free" && (
-          <Link href="/app/billing" className="mb-2 flex items-center gap-2 rounded-md border border-caramel/30 bg-caramel/5 px-3 py-2 text-xs">
+          <Link href="/app/billing" className="mb-1 flex items-center gap-2 rounded-md border border-caramel/30 bg-caramel/5 px-3 py-2 text-xs transition-colors hover:bg-caramel/10">
             <Sparkles className="h-4 w-4 text-caramel" /><div className="flex-1"><p className="font-semibold">Fazer upgrade</p><p className="text-ink-3">Libere IA, delivery e BI</p></div>
           </Link>
         )}
-        <div className="flex items-center gap-1">
+
+        {/* Ações — linhas rotuladas */}
+        <Link href="/app/settings" className={cn("flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors", pathname.startsWith("/app/settings") ? "bg-accent font-medium" : "text-ink-2 hover:bg-accent")}>
+          <Settings className="h-4 w-4" /> Configurações
+        </Link>
+        <Link href="/" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-accent">
+          <Home className="h-4 w-4" /> Voltar ao site
+        </Link>
+        {isAdmin && (
+          <Link href="/admin" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-caramel transition-colors hover:bg-accent">
+            <Shield className="h-4 w-4" /> Painel admin
+          </Link>
+        )}
+        <form action="/auth/signout" method="post">
+          <button type="submit" className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-destructive/10 hover:text-destructive">
+            <LogOut className="h-4 w-4" /> Sair
+          </button>
+        </form>
+
+        {/* Identidade — linha própria */}
+        <div className="mt-1 border-t border-border pt-1">
           <UserMenu profile={profile} />
-          <Link href="/app/settings" className="rounded-md p-2 text-ink-2 hover:bg-accent" title="Configurações"><Settings className="h-4 w-4" /></Link>
-          {isAdmin && <Link href="/admin" className="rounded-md p-2 text-caramel hover:bg-accent" title="Admin"><Shield className="h-4 w-4" /></Link>}
         </div>
       </div>
     </aside>

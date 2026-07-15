@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { SiteFooter } from "@/components/site-footer";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { CoffeeMark } from "@/components/auth/coffee-mark";
@@ -25,6 +26,11 @@ export function Landing({ plans, isAuthed }: { plans: Plan[]; isAuthed: boolean 
   const [menu, setMenu] = useState(false);
   const cta = isAuthed ? "/app" : "/login";
 
+  useEffect(() => {
+    document.body.style.overflow = menu ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menu]);
+
   return (
     <div className="relative overflow-x-hidden bg-bg">
       {/* NAV */}
@@ -39,16 +45,33 @@ export function Landing({ plans, isAuthed }: { plans: Plan[]; isAuthed: boolean 
             <a href="#precos" className="hover:text-ink">Preços</a>
           </div>
           <div className="hidden items-center gap-2 md:flex">
-            <Button asChild variant="ghost" size="sm"><Link href={cta}>Entrar</Link></Button>
-            <Button asChild size="sm"><Link href={cta}>Começar grátis</Link></Button>
+            {isAuthed ? <Button asChild size="sm"><Link href="/app">Dashboard</Link></Button> : <><Button asChild variant="ghost" size="sm"><Link href="/login">Entrar</Link></Button><Button asChild size="sm"><Link href="/login">Começar grátis</Link></Button></>}
           </div>
-          <button className="md:hidden" onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+          <button className="md:hidden" onClick={() => setMenu(!menu)} aria-label="Menu">{menu ? <X /> : <Menu />}</button>
         </nav>
+        {/* menu mobile FULL-SCREEN (ocupa a tela toda) */}
         {menu && (
-          <div className="border-t border-border/60 p-4 md:hidden">
-            <div className="flex flex-col gap-3 text-sm">
-              <a href="#recursos">Recursos</a><a href="#ia">IA</a><a href="#precos">Preços</a>
-              <Button asChild className="mt-2"><Link href={cta}>Começar grátis</Link></Button>
+          <div className="fixed inset-0 z-50 flex min-h-dvh w-full flex-col bg-bg px-5 py-4 md:hidden">
+            <div className="flex items-center justify-between">
+              <Link href="/" onClick={() => setMenu(false)} className="flex items-center gap-2 font-display text-2xl font-bold"><CoffeeMark className="h-7 w-7 text-caramel" /> Côra</Link>
+              <button onClick={() => setMenu(false)} aria-label="Fechar menu" className="grid size-12 place-items-center rounded-full text-ink"><X className="size-8" strokeWidth={2.5} /></button>
+            </div>
+            <div className="flex flex-1 flex-col justify-between pb-8 pt-14">
+              <nav className="flex flex-col gap-8">
+                {[["#recursos", "Recursos"], ["#ia", "IA"], ["#precos", "Preços"]].map(([href, label]) => (
+                  <a key={href} href={href} onClick={() => setMenu(false)} className="text-4xl font-semibold leading-none text-ink transition-opacity hover:opacity-70">{label}</a>
+                ))}
+              </nav>
+              <div className="flex flex-col gap-3">
+                {isAuthed ? (
+                  <Button asChild className="h-16 rounded-2xl text-xl"><Link href="/app" onClick={() => setMenu(false)}>Dashboard</Link></Button>
+                ) : (
+                  <>
+                    <Link href="/login" onClick={() => setMenu(false)} className="flex h-14 items-center justify-center rounded-2xl border border-border text-lg font-medium text-ink">Entrar</Link>
+                    <Button asChild className="h-16 rounded-2xl text-xl"><Link href="/login" onClick={() => setMenu(false)}>Começar grátis</Link></Button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -198,13 +221,7 @@ export function Landing({ plans, isAuthed }: { plans: Plan[]; isAuthed: boolean 
         </div>
       </section>
 
-      <footer className="border-t border-border">
-        <div className="container flex flex-col items-center justify-between gap-4 py-8 text-sm text-ink-2 md:flex-row">
-          <div className="flex items-center gap-2 font-display text-lg font-bold text-ink"><CoffeeMark className="h-6 w-6 text-caramel" /> Côra</div>
-          <p>© {new Date().getFullYear()} Côra · Café SaaS. Feito com ☕ e IA.</p>
-          <div className="flex gap-5"><a href="#precos" className="hover:text-ink">Preços</a><Link href={cta} className="hover:text-ink">Entrar</Link></div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

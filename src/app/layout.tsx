@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import ChatWidgetMount from "@/components/ChatWidgetMount";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster position="top-center" richColors closeButton />
         </ThemeProvider>
         <SpeedInsights />
-      </body>
+      <ChatWidgetMount appName="Coffee" accent="#b45309" /></body>
     </html>
   );
 }

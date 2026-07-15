@@ -22,8 +22,8 @@ export async function POST(req: Request) {
   const session = await stripe.checkout.sessions.create({
     customer: customerId, mode: "subscription", line_items: [{ price: priceId, quantity: 1 }],
     allow_promotion_codes: true,
-    subscription_data: { metadata: { company_id: company.id, plan_slug: slug } },
-    metadata: { company_id: company.id, plan_slug: slug },
+    subscription_data: { metadata: { company_id: company.id, plan_slug: slug, app: "coffee-saas" } },
+    metadata: { company_id: company.id, plan_slug: slug, app: "coffee-saas" },
     success_url: `${origin}/app/billing?success=1`, cancel_url: `${origin}/app/billing?canceled=1`,
   });
   return Response.json({ url: session.url });
