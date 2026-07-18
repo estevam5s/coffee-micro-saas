@@ -1,8 +1,19 @@
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyWelcome, notifyCancellation, notifyDunning } from "@/lib/notify-email";
 import type Stripe from "stripe";
 
 export const runtime = "nodejs";
+
+async function emailForCustomer(supabase: any, customerId?: string | null): Promise<string | null> {
+  if (!customerId) return null;
+  try {
+    const { data: c } = await supabase.from("companies").select("owner_id").eq("stripe_customer_id", customerId).maybeSingle();
+    if (!c?.owner_id) return null;
+    const { data: u } = await supabase.auth.admin.getUserById(c.owner_id);
+    return u?.user?.email ?? null;
+  } catch { return null; }
+}
 
 const STATUS_MAP: Record<string, string> = {
   trialing: "trialing", active: "active", past_due: "past_due", canceled: "canceled",
@@ -68,14 +79,25 @@ export async function POST(req: Request) {
             sub.metadata = { company_id: s.metadata.company_id };
           }
           await syncSubscription(sub);
+          const to = await emailForCustomer(supabase, sub.customer as string); if (to) void notifyWelcome(to);
         }
         break;
       }
       case "customer.subscription.created":
       case "customer.subscription.updated":
-      case "customer.subscription.deleted":
         await syncSubscription(event.data.object as Stripe.Subscription);
         break;
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        await syncSubscription(sub);
+        const to = await emailForCustomer(supabase, typeof sub.customer === "string" ? sub.customer : sub.customer?.id); if (to) void notifyCancellation(to);
+        break;
+      }
+      case "invoice.payment_failed": {
+        const inv = event.data.object as Stripe.Invoice;
+        const to = await emailForCustomer(supabase, typeof inv.customer === "string" ? inv.customer : inv.customer?.id); if (to) void notifyDunning(to);
+        break;
+      }
       case "invoice.paid": {
         const inv = event.data.object as Stripe.Invoice;
         const customerId = typeof inv.customer === "string" ? inv.customer : inv.customer?.id;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
+import { FeedbackWidget } from "@/components/feedback-widget";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -221,6 +222,7 @@ export function Landing({ plans, isAuthed }: { plans: Plan[]; isAuthed: boolean 
         </div>
       </section>
 
+      <FeedbackWidget />
       <SiteFooter />
     </div>
   );
