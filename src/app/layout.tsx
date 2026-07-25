@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import ChatWidgetMount from "@/components/ChatWidgetMount";
+import ChatwootLoader from './ChatwootLoader'
 import { CookieConsent } from "@/components/cookie-consent";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -75,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Toaster position="top-center" richColors closeButton />
         </ThemeProvider>
         <SpeedInsights />
-      <ChatWidgetMount appName="Côra" accent="#b45309" /><CookieConsent /></body>
+      <ChatwootLoader /><CookieConsent /></body>
     </html>
   );
 }
